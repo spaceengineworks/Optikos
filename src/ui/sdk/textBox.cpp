@@ -265,7 +265,7 @@ void TextBox::manageCursor(unsigned int codepoint)
         m_cursorEnd--;
         m_placeholder.erase(m_cursorEnd, 1);
     }
-    else if (m_cursorEnd < m_placeholder.length() && codepoint == DELETE)
+    else if (m_cursorEnd < m_placeholder.length() && codepoint == KEY_DELETE)
     {
         m_placeholder.erase(m_cursorEnd, 1);
     }

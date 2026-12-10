@@ -9,7 +9,7 @@
 #define BACKSPACE 259
 #define KEY_RIGHT 262
 #define KEY_LEFT 263
-#define DELETE 261
+inline constexpr unsigned int KEY_DELETE = 261;
 
 // ASCII printable character range: space (' ') to tilde ('~')
 #define KEY_CODE_FROM 32

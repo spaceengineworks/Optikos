@@ -55,6 +55,12 @@ class OpenGLRenderer : public IRenderer
 
     IRenderQueue& getRenderQueue() override;
 
+    void registerTextures(void* texHandle, uint32_t id)
+    {
+        (void) texHandle;
+        (void) id;
+    }
+
    private:
     struct Batch
     {
