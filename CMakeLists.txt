@@ -169,13 +169,13 @@ endif()
 option(DEV "Enable strict developer warnings" OFF)
 if(DEV)
     target_compile_options(Optikos PRIVATE
-        $<$<CXX_COMPILER_ID:MSVC>:/W4 /WX>
+        $<$<CXX_COMPILER_ID:MSVC>:/W4 /WX /wd4005>
         $<$<CXX_COMPILER_ID:GNU>:-Wall -Wextra -Werror>
         $<$<CXX_COMPILER_ID:Clang>:-Wall -Wextra -Werror>
     )
 else()
     target_compile_options(Optikos PRIVATE
-        $<$<CXX_COMPILER_ID:MSVC>:/W3>
+        $<$<CXX_COMPILER_ID:MSVC>:/W3 /wd4005>
         $<$<CXX_COMPILER_ID:GNU>:-Wall -Wextra>
         $<$<CXX_COMPILER_ID:Clang>:-Wall -Wextra>
     )
