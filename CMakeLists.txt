@@ -7,15 +7,6 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 option(OPTIKOS_ENABLE_PROFILING "Enable Tracy profiler" OFF)
 set(TRACY_ENABLE ${OPTIKOS_ENABLE_PROFILING} CACHE BOOL "" FORCE)
 
-# include(FetchContent)
-
-# FetchContent_Declare(
-#     tracy
-#     GIT_REPOSITORY https://github.com/wolfpld/tracy.git
-#     GIT_TAG        v0.13.1
-# )
-# FetchContent_MakeAvailable(tracy)
-
 set(OPTIKOS_RENDERER "OPENGL" CACHE STRING "Render backend")
 set_property(CACHE OPTIKOS_RENDERER PROPERTY STRINGS "OPENGL" "VULKAN" "NONE")
 
@@ -25,17 +16,34 @@ set_property(CACHE OPTIKOS_PLATFORM PROPERTY STRINGS "GLFW" "WIN32" "NONE")
 set(OPTIKOS_INPUT "GLFW" CACHE STRING "Input backend")
 set_property(CACHE OPTIKOS_INPUT PROPERTY STRINGS "GLFW" "WIN32" "NONE")
 
-find_package(Freetype REQUIRED)
+set(FT_DISABLE_ZLIB ON CACHE BOOL "" FORCE)
+set(FT_DISABLE_BZIP2 ON CACHE BOOL "" FORCE)
+set(FT_DISABLE_PNG ON CACHE BOOL "" FORCE)
+set(FT_DISABLE_HARFBUZZ ON CACHE BOOL "" FORCE)
+set(FT_DISABLE_BROTLI ON CACHE BOOL "" FORCE)
+add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/third_party/freetype" third_party/freetype)
+
+if(OPTIKOS_ENABLE_PROFILING)
+    add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/third_party/tracy" third_party/tracy)
+endif()
+
 if(OPTIKOS_PLATFORM STREQUAL "GLFW" OR OPTIKOS_INPUT STREQUAL "GLFW")
-    find_package(glfw3 CONFIG REQUIRED)
+    set(GLFW_BUILD_DOCS OFF CACHE BOOL "" FORCE)
+    set(GLFW_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+    set(GLFW_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+    set(GLFW_INSTALL OFF CACHE BOOL "" FORCE)
+    add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/third_party/glfw" third_party/glfw)
 endif()
+
 if(OPTIKOS_RENDERER STREQUAL "OPENGL")
-    find_package(glad CONFIG REQUIRED)
+    add_library(glad STATIC "${CMAKE_CURRENT_SOURCE_DIR}/third_party/glad/src/glad.c")
+    target_include_directories(glad PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/third_party/glad/include")
+    add_library(glad::glad ALIAS glad)
 endif()
+
 if(OPTIKOS_RENDERER STREQUAL "VULKAN")
-    find_package(Vulkan REQUIRED MODULE) 
-    find_package(unofficial-shaderc CONFIG REQUIRED)
-    find_package(VulkanMemoryAllocator CONFIG REQUIRED)
+    find_package(Vulkan REQUIRED)
+    add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/third_party/vma" third_party/vma)
 endif()
 
 set(COMMON_SOURCES
@@ -83,8 +91,7 @@ if(OPTIKOS_RENDERER STREQUAL "VULKAN")
     )
 
     target_link_libraries(Optikos PUBLIC Vulkan::Vulkan)
-    target_link_libraries(Optikos PRIVATE unofficial::shaderc::shaderc)
-    target_link_libraries(Optikos PRIVATE GPUOpen::VulkanMemoryAllocator)
+    target_link_libraries(Optikos PUBLIC GPUOpen::VulkanMemoryAllocator)
 
     if(NOT Vulkan_GLSLC_EXECUTABLE)
         message(FATAL_ERROR "Vulkan glslc compiler not found! Make sure Vulkan SDK is installed correctly.")
@@ -111,7 +118,6 @@ if(OPTIKOS_RENDERER STREQUAL "VULKAN")
     )
 
     add_custom_target(OptikosShaders ALL DEPENDS ${VERT_SHADER_SPV} ${FRAG_SHADER_SPV})
-
     add_dependencies(Optikos OptikosShaders)
 endif()
 
@@ -136,11 +142,10 @@ endif()
 target_include_directories(Optikos PUBLIC 
     "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src>"
     "$<INSTALL_INTERFACE:include>"
+    "${CMAKE_CURRENT_SOURCE_DIR}/third_party/tracy/public"
 )
 
-target_link_libraries(Optikos PUBLIC Freetype::Freetype)
-
-target_include_directories(Optikos PUBLIC ${tracy_SOURCE_DIR}/public)
+target_link_libraries(Optikos PUBLIC freetype)
 
 if(OPTIKOS_ENABLE_PROFILING)
     target_link_libraries(Optikos PUBLIC Tracy::TracyClient)
@@ -157,7 +162,6 @@ function(optikos_copy_resources TARGET)
 endfunction()
 
 option(ENABLE_VULKAN_DEBUG_LAYER "Enable Vulkan validation layers" OFF)
-
 if(ENABLE_VULKAN_DEBUG_LAYER)
     target_compile_definitions(Optikos PRIVATE ENABLE_VULKAN_DEBUG_LAYER)
 endif()

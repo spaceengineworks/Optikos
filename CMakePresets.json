@@ -3,11 +3,10 @@
   "configurePresets": [
     {
       "name": "windows-msvc",
-      "displayName": "Windows / MSVC + vcpkg",
+      "displayName": "Windows / MSVC",
       "generator": "Visual Studio 18 2026",
       "binaryDir": "${sourceDir}/build",
       "architecture": "x64",
-      "toolchainFile": "C:/Users/ilanv/vcpkg/scripts/buildsystems/vcpkg.cmake",
       "condition": {
         "type": "equals",
         "lhs": "${hostSystemName}",
@@ -16,10 +15,9 @@
     },
     {
       "name": "linux",
-      "displayName": "Linux / GCC + vcpkg",
+      "displayName": "Linux / GCC",
       "generator": "Ninja",
       "binaryDir": "${sourceDir}/build",
-      "toolchainFile": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake",
       "condition": {
         "type": "equals",
         "lhs": "${hostSystemName}",
