@@ -73,6 +73,9 @@ class OpenGLRenderer : public IRenderer
         {
             vertices.clear();
             indices.clear();
+            shaderId    = DEFAULT_SHADER;
+            textureId   = NO_TEXTURE;
+            textureMode = TEXTURE_NONE;
         }
     };
 

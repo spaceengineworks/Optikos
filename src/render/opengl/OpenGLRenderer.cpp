@@ -115,7 +115,8 @@ void OpenGLRenderer::flush()
         unsigned int textureId = cmd.textureId != NO_TEXTURE ? cmd.textureId : NO_TEXTURE;
 
         if ((m_currentBatch.shaderId != DEFAULT_SHADER || m_currentBatch.textureId != NO_TEXTURE) &&
-            (m_currentBatch.shaderId != shaderId || m_currentBatch.textureId != textureId))
+            (m_currentBatch.shaderId != shaderId || m_currentBatch.textureId != textureId ||
+             m_currentBatch.textureMode != cmd.textureMode))
         {
             renderBatch(m_currentBatch);
             m_currentBatch.clear();
