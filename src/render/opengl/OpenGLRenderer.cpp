@@ -161,9 +161,16 @@ void OpenGLRenderer::renderBatch(const Batch& batch)
     bool hasTexture = false;
     if (batch.textureId != NO_TEXTURE)
     {
+        GLuint glTexId = batch.textureId;
+        auto   it      = m_registeredTextures.find(batch.textureId);
+        if (it != m_registeredTextures.end())
+        {
+            glTexId = it->second;
+        }
+
         hasTexture = true;
         glActiveTexture(GL_TEXTURE0);
-        glBindTexture(GL_TEXTURE_2D, batch.textureId);
+        glBindTexture(GL_TEXTURE_2D, glTexId);
 
         int texLoc = glGetUniformLocation(batch.shaderId, "uTexture");
         if (texLoc != -1) glUniform1i(texLoc, DEFAULT_TEXTURE_UNIT);
@@ -218,6 +225,34 @@ void OpenGLRenderer::onWindowResize(int width, int height)
 IRenderQueue& OpenGLRenderer::getRenderQueue()
 {
     return m_renderQueue;
+}
+
+void OpenGLRenderer::registerTextures(void* texHandle, uint32_t id)
+{
+    if (!texHandle)
+    {
+        LOG_ERROR("[registerTextures] texHandle is null for id: " + std::to_string(id), "log");
+        return;
+    }
+
+    GLuint glTexture = *static_cast<const GLuint*>(texHandle);
+    if (glTexture == 0)
+    {
+        m_registeredTextures.erase(id);
+        return;
+    }
+
+    auto [it, inserted] = m_registeredTextures.insert_or_assign(id, glTexture);
+    if (inserted)
+    {
+        LOG_TRACE("[registerTextures] new viewport slot registered, id: " + std::to_string(id),
+                  "log");
+    }
+    else
+    {
+        LOG_TRACE("[registerTextures] existing viewport slot updated, id: " + std::to_string(id),
+                  "log");
+    }
 }
 
 void GLAPIENTRY OpenGLRenderer::messageCallback(GLenum source, GLenum type, GLuint id,

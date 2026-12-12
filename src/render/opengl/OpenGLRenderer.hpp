@@ -55,11 +55,7 @@ class OpenGLRenderer : public IRenderer
 
     IRenderQueue& getRenderQueue() override;
 
-    void registerTextures(void* texHandle, uint32_t id) override
-    {
-        (void) texHandle;
-        (void) id;
-    }
+    void registerTextures(void* texHandle, uint32_t id) override;
 
    private:
     struct Batch
@@ -96,6 +92,7 @@ class OpenGLRenderer : public IRenderer
     unsigned int                                  m_defaultShader = DEFAULT_SHADER;
 
     std::unordered_map<std::string, unsigned int> m_textureCache;
+    std::unordered_map<uint32_t, GLuint>          m_registeredTextures;
 
     bool m_uiStateSet = false;
 
